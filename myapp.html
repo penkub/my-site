@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Khon-Gao</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="p-4 min-h-screen w-full bg-green-300 flex flex-col items-center">
+  <div class="w-full py-6 shrink-0 text-5xl min-h-[33vh] font-semibold flex justify-center items-center text-center">
+    คนเก่า แอปสำหรับคนคิดถึงคนเก่า <br>(คนทำไม่เคยมีแฟน ;-;)
+  </div>
+  <div class="flex flex-col w-full justify-center items-center gap-3">
+    <div class="flex flex-col p-4 w-1/3 min-w-80 rounded-2xl gap-3 bg-white">
+      <p class="flex justify-center items-center font-semibold">ข้อมูลของคุณ</p>
+      <div class="flex justify-between items-center w-full">
+        <label for="yourAge">อายุของคุณ</label>
+        <input id="yourAge" class="w-2/3 border p-2 rounded-full" type="number">
+      </div>
+      <p class="text-sm text-red-400" id="yourAgeError"></p>
+    </div>
+    <div class="flex flex-col p-4 w-1/3 min-w-80 rounded-2xl gap-3 justify-center items-center bg-white">
+      <p class="flex justify-center items-center font-semibold">คนเก่า</p>
+      <div class="w-full flex justify-between items-center">
+        <label for="fullName">ชื่อคนเก่า</label>
+        <input id="fullName" type="text" class="w-2/3 border p-2 rounded-full">
+      </div>
+      <p class="text-sm text-red-400" id="nameError"></p>
+      <div class="w-full flex justify-between items-center">
+        <label for="age">อายุ</label>
+        <input id="age" type="number" class="w-2/3 border p-2 rounded-full">
+      </div>
+      <p class="text-sm text-red-400" id="ageError"></p>
+      <div class="w-full flex justify-between items-center">
+        <label for="gender">เพศ</label>
+        <input id="gender" type="text" class="w-2/3 border p-2 rounded-full">
+      </div>
+      <p class="text-sm text-red-400" id="gendError"></p>
+      <div class="w-full flex justify-between items-center">
+        <label for="mainContact">ช่องทางติดต่อหลัก</label>
+        <input id="mainContact" class="w-2/3 border p-2 rounded-full" type="text">
+      </div>
+      <p class="text-sm text-red-400" id="mainContactError"></p>
+      <div class="w-full flex justify-between items-center">
+        <label for="breakupReason">เหตุผลที่เลิก</label>
+        <input id="breakupReason" type="text" class="w-2/3 border p-2 rounded-full">
+      </div>
+      <p class="text-sm text-red-400" id="breakupReasonError"></p>
+      <button id="save" class="p-2 px-4 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-xl cursor-pointer">บันทึก</button>
+    </div>
+  </div>
+
+  <div id="exCardsContainer" class="w-full max-w-5xl mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+  <script>
+    const STORAGE_KEY = "khonGaoExes";
+    const yourAgeInput = document.querySelector("#yourAge");
+    const nameInput = document.querySelector("#fullName");
+    const ageInput = document.querySelector("#age");
+    const genderInput = document.querySelector("#gender");
+    const mainContactInput = document.querySelector("#mainContact");
+    const breakupReasonInput = document.querySelector("#breakupReason");
+
+    const yourAgeError = document.querySelector("#yourAgeError");
+    const nameError = document.querySelector("#nameError");
+    const ageError = document.querySelector("#ageError");
+    const genderError = document.querySelector("#gendError");
+    const mainContactError = document.querySelector("#mainContactError");
+    const breakupReasonError = document.querySelector("#breakupReasonError");
+
+    const save = document.querySelector("#save");
+    const cardsContainer = document.querySelector("#exCardsContainer");
+
+    const checkYourAge = () => {
+      if (!yourAgeInput.value.trim()) {
+        yourAgeError.textContent = "Enter your age first!";
+        return false;
+      }
+      yourAgeError.textContent = "";
+      return true;
+    };
+
+    const checkName = () => {
+      if (!nameInput.value.trim()) {
+        nameError.textContent = "Enter name first!";
+        return false;
+      }
+      nameError.textContent = "";
+      return true;
+    };
+
+    const checkAge = () => {
+      if (!ageInput.value.trim()) {
+        ageError.textContent = "Enter age first!";
+        return false;
+      }
+      ageError.textContent = "";
+      return true;
+    };
+
+    const checkGender = () => {
+      if (!genderInput.value.trim()) {
+        genderError.textContent = "Enter gender first!";
+        return false;
+      }
+      genderError.textContent = "";
+      return true;
+    };
+
+    const checkMainContact = () => {
+      if (!mainContactInput.value.trim()) {
+        mainContactError.textContent = "Enter main contact first!";
+        return false;
+      }
+      mainContactError.textContent = "";
+      return true;
+    };
+
+    const checkBreakupReason = () => {
+      if (!breakupReasonInput.value.trim()) {
+        breakupReasonError.textContent = "Enter break-up reason first!";
+        return false;
+      }
+      breakupReasonError.textContent = "";
+      return true;
+    };
+
+    ageInput.addEventListener("blur", checkAge);
+    yourAgeInput.addEventListener("blur", checkYourAge);
+    nameInput.addEventListener("blur", checkName);
+    genderInput.addEventListener("blur", checkGender);
+    breakupReasonInput.addEventListener("blur", checkBreakupReason);
+    mainContactInput.addEventListener("blur", checkMainContact);
+
+    const checkall = () => {
+      const results = [
+        checkYourAge(),
+        checkName(),
+        checkAge(),
+        checkGender(),
+        checkMainContact(),
+        checkBreakupReason(),
+      ];
+      return results.every(Boolean);
+    };
+
+    const getSavedExes = () => {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    };
+
+    const saveExes = (exes) => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(exes));
+    };
+
+    const formatAgeGap = (ex) => {
+      if (ex.older === 1) return `ห่างกัน ${ex.gap} ปี (คุณอายุมากกว่า)`;
+      if (ex.older === -1) return `ห่างกัน ${ex.gap} ปี (คนเก่าอายุมากกว่า)`;
+      return "อายุเท่ากัน";
+    };
+
+    const deleteEx = (id) => {
+      const updated = getSavedExes().filter((item) => item.id !== id);
+      saveExes(updated);
+      renderCards();
+    };
+
+    const renderCards = () => {
+      const exes = getSavedExes();
+      cardsContainer.innerHTML = "";
+
+      if (exes.length === 0) {
+        return;
+      }
+
+      exes.forEach((ex) => {
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-2xl p-4 shadow flex flex-col gap-2 justify-between";
+
+        const header = document.createElement("div");
+        header.className = "flex items-center justify-between border-b pb-2";
+
+        const title = document.createElement("h2");
+        title.className = "text-lg font-bold";
+        title.textContent = ex.fullName;
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.className = "text-xs px-2.5 py-1 rounded-lg bg-red-100 text-red-600 hover:bg-red-200 font-semibold cursor-pointer";
+        deleteBtn.textContent = "ลบ";
+        deleteBtn.addEventListener("click", () => deleteEx(ex.id));
+
+        header.appendChild(title);
+        header.appendChild(deleteBtn);
+
+        const body = document.createElement("div");
+        body.className = "flex flex-col gap-1 text-sm";
+
+        const ageLine = document.createElement("p");
+        ageLine.textContent = `อายุ: ${ex.age} (${formatAgeGap(ex)})`;
+
+        const genderLine = document.createElement("p");
+        genderLine.textContent = `เพศ: ${ex.gender}`;
+
+        const contactLine = document.createElement("p");
+        contactLine.textContent = `ช่องทางติดต่อหลัก: ${ex.mainContact}`;
+
+        const reasonLine = document.createElement("p");
+        reasonLine.textContent = `เหตุผลที่เลิก: ${ex.breakupReason}`;
+
+        body.appendChild(ageLine);
+        body.appendChild(genderLine);
+        body.appendChild(contactLine);
+        body.appendChild(reasonLine);
+
+        card.appendChild(header);
+        card.appendChild(body);
+        cardsContainer.appendChild(card);
+      });
+    };
+
+    save.addEventListener("click", () => {
+      if (!checkall()) return;
+
+      const yourAge = Number(yourAgeInput.value);
+      const age = Number(ageInput.value);
+      let gap = 0;
+      let older = 0;
+
+      if (yourAge > age) {
+        gap = yourAge - age;
+        older = 1;
+      } else if (age > yourAge) {
+        gap = age - yourAge;
+        older = -1;
+      }
+
+      const exEntry = {
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        yourAge,
+        fullName: nameInput.value.trim(),
+        age,
+        gender: genderInput.value.trim(),
+        mainContact: mainContactInput.value.trim(),
+        breakupReason: breakupReasonInput.value.trim(),
+        gap,
+        older,
+      };
+
+      const exes = getSavedExes();
+      exes.push(exEntry);
+      saveExes(exes);
+      renderCards();
+
+      nameInput.value = "";
+      ageInput.value = "";
+      genderInput.value = "";
+      mainContactInput.value = "";
+      breakupReasonInput.value = "";
+    });
+
+    renderCards();
+  </script>
+</body>
+</html>
